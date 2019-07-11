@@ -1,6 +1,6 @@
 # Instructions
 
-## Working with Network (Problem)
+## 1. Working with Network (Problem)
 
 File /app/build.gradle
 ```
@@ -65,4 +65,57 @@ Create test case
 class SearchDataSuccessTest {
     @get:Rule
     var okHttpIdlingResourceRule = OkHttpIdlingResourceRule()
+```
+
+## 2. Working with RecyclerView (Problem)
+
+File /app/build.gradle
+```
+dependencies {
+   androidTestImplementation ('com.android.support.test.espresso:espresso-contrib:3.0.2') {
+        exclude group: 'com.android.support', module: 'appcompat'
+        exclude group: 'com.android.support', module: 'support-v4'
+        exclude module: 'recyclerview-v7'
+    }
+   androidTestImplementation 'com.android.support.test.espresso:espresso-web:3.0.2'
+}
+```
+
+Click first item in RecyclerView
+```
+onView(withId(R.id.list))
+            .perform(RecyclerViewActions.actionOnItemAtPosition<RecipeAdapter.ViewHolder>(0, click()))
+
+```
+
+Click on fav button in RecyclerView
+```
+onView(withId(R.id.list))
+            .perform(RecyclerViewActions
+                .actionOnItemAtPosition<RecipeAdapter.ViewHolder>
+                    (0, MyRecyclerViewAction.clickChildViewWithId(R.id.favButton)))
+```
+
+File MyRecyclerViewAction.kt
+```
+object MyRecyclerViewAction {
+
+    fun clickChildViewWithId(id: Int): ViewAction {
+        return object : ViewAction {
+            override fun getConstraints(): Matcher<View>? {
+                return null
+            }
+
+            override fun getDescription(): String {
+                return "Click on a child view with specified id."
+            }
+
+            override fun perform(uiController: UiController, view: View) {
+                val v = view.findViewById<View>(id)
+                v.performClick()
+            }
+        }
+    }
+
+}
 ```
